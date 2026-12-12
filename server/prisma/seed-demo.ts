@@ -404,11 +404,13 @@ async function main(): Promise<void> {
   await prisma.$transaction([
     prisma.assignment.deleteMany(),
     prisma.emergencyRequest.deleteMany(),
+    // Users first: users.patient_id references patient (RESTRICT), so patient login
+    // accounts from db:seed:accounts must go before the patient rows they point to.
+    prisma.user.deleteMany(),
     prisma.patient.deleteMany(),
     prisma.ambulance.deleteMany(),
     prisma.medicineStock.deleteMany(),
     prisma.bloodStock.deleteMany(),
-    prisma.user.deleteMany(),
     prisma.hospital.deleteMany(),
   ]);
 
@@ -514,7 +516,7 @@ async function main(): Promise<void> {
         medicineNeeded: request.medicineNeeded,
         status,
         createdAt: ago(request.minutesAgo),
-        ...(assignmentData ? { assignment: { create: assignmentData } } : {}),
+        ...(assignmentData ? { assignments: { create: assignmentData } } : {}),
       },
     });
   }
